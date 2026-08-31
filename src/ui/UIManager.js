@@ -261,7 +261,7 @@ export class UIManager {
         viewExploreBtn.classList.toggle('qr-active', isExplorer);
         if (explorerBtn) {
           explorerBtn.classList.toggle('active', isExplorer);
-          explorerBtn.querySelector('span').innerText = isExplorer ? 'Exit Explore' : 'Explore';
+          explorerBtn.querySelector('span').innerText = isExplorer ? 'Exit' : 'Explore';
         }
         if (hud) hud.classList.toggle('hidden', !isExplorer);
         const actionBar = document.getElementById('explorer-action-bar');
@@ -277,7 +277,7 @@ export class UIManager {
         const link = this.generateExportLink();
         navigator.clipboard.writeText(link);
         const originalText = headerShareBtn.querySelector('span').innerText;
-        headerShareBtn.querySelector('span').innerText = 'Link Copied!';
+        headerShareBtn.querySelector('span').innerText = 'Copied!';
         headerShareBtn.classList.add('active');
         this.sound.playChime(770, 0.35, 0.05);
 
@@ -303,7 +303,7 @@ export class UIManager {
         createIcons({ icons: { Box, Scan } });
 
         if (bottomToggleBtn) {
-          bottomToggleBtn.innerText = isQR ? 'Tap to see the tree' : 'Tap the tree to see QR code';
+          bottomToggleBtn.innerText = isQR ? 'Tap to view 3D' : 'Tap tree to view QR';
           bottomToggleBtn.classList.toggle('qr-active', isQR);
         }
       });
@@ -324,7 +324,7 @@ export class UIManager {
     const updateExplorerUI = (isActive) => {
       if (btn) {
         btn.classList.toggle('active', isActive);
-        btn.querySelector('span').innerText = isActive ? 'Exit Explore' : 'Explore';
+        btn.querySelector('span').innerText = isActive ? 'Exit' : 'Explore';
       }
       if (viewExploreBtn) viewExploreBtn.classList.toggle('qr-active', isActive);
       if (hud) hud.classList.toggle('hidden', !isActive);
@@ -373,7 +373,7 @@ export class UIManager {
         if (sitBtn && sitLabel) {
           const isSitting = posture === 'sit';
           sitBtn.classList.toggle('active', isSitting);
-          sitLabel.innerText = isSitting ? (isBench ? 'Stand Up' : 'Stand Up') : (isBench ? 'Sit on Bench' : 'Sit');
+          sitLabel.innerText = isSitting ? 'Stand' : (isBench ? 'Sit on Bench' : 'Sit');
         }
         if (lieBtn && lieLabel) {
           const isLying = posture === 'lie';
@@ -399,7 +399,7 @@ export class UIManager {
     btn.addEventListener('click', () => {
       const isPerf = this.scene.togglePerformanceMode();
       btn.classList.toggle('active', isPerf);
-      btn.querySelector('span').innerText = isPerf ? 'Eco: ON' : 'Performance';
+      btn.querySelector('span').innerText = isPerf ? 'Eco: ON' : 'Eco';
       this.sound.playChime(isPerf ? 520 : 780, 0.25, 0.04);
     });
   }
