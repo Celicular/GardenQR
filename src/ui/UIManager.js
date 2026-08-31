@@ -79,28 +79,41 @@ export class UIManager {
     const idEl = document.getElementById('qr-id-text');
     if (idEl) idEl.innerText = this.qrId;
 
-    const data = params.get('data') || params.get('text');
-    if (data) {
-      const input = document.getElementById('qr-url-input');
-      if (input) input.value = data;
-      this.scene.setQRContent(data);
-    }
-
+    // 1. Synchronize Season
     const season = params.get('season');
     if (season && SEASONS[season]) {
-      this.theme.setSeason(season);
+      this.theme.currentSeason = season;
       document.querySelectorAll('.season-tab-btn').forEach(b => {
         b.classList.toggle('active', b.dataset.season === season);
       });
     }
 
+    // 2. Synchronize Day / Night Lighting
     const isNight = params.get('night') === '1' || params.get('night') === 'true';
-    if (isNight) {
-      this.theme.toggleDayNight();
-      document.body.classList.add('night-mode');
+    this.theme.isNight = isNight;
+    document.body.classList.toggle('night-mode', isNight);
+    const dayNightBtn = document.getElementById('daynight-toggle-btn');
+    if (dayNightBtn) {
+      dayNightBtn.classList.toggle('night-active', isNight);
+      dayNightBtn.innerHTML = `<i data-lucide="${isNight ? 'sun' : 'moon'}"></i>`;
     }
 
-    // Custom Tree & Environment parameters
+    // 3. Synchronize Color Palette / Particle Colors
+    const paletteId = params.get('palette');
+    if (paletteId) {
+      const palette = COLOR_PALETTES.find(p => p.id === paletteId);
+      if (palette) {
+        this.theme.customPalette = palette;
+        document.querySelectorAll('.palette-dot').forEach((dot, idx) => {
+          dot.classList.toggle('active', COLOR_PALETTES[idx]?.id === paletteId);
+        });
+      }
+    }
+
+    // Notify theme changes to Sky, Lighting, Weather Particles & Island
+    this.theme.notify();
+
+    // 4. Custom Tree & Foliage parameters
     let customTree = false;
     if (params.get('tree')) { this.selectedTreeType = params.get('tree'); customTree = true; }
     if (params.get('radius')) { this.canopyRadius = parseFloat(params.get('radius')); customTree = true; }
@@ -113,14 +126,24 @@ export class UIManager {
       this.applyTreeSettings();
     }
 
-    // Camera Orientation
+    // 5. Build QR content with full active theme state
+    const data = params.get('data') || params.get('text');
+    const input = document.getElementById('qr-url-input');
+    if (data) {
+      if (input) input.value = data;
+      this.scene.setQRContent(data);
+    } else {
+      this.scene.setQRContent('https://gmail.com');
+    }
+
+    // 6. Camera Orientation Restoration
     const th = parseFloat(params.get('th'));
     const ph = parseFloat(params.get('ph'));
     if (!isNaN(th) && !isNaN(ph)) {
       this.scene.setCameraOrientation(th, ph);
     }
 
-    // Exploration in View Mode Flag
+    // 7. Exploration in View Mode Flag
     const exploreParam = params.get('explore');
     this.allowExploreInView = exploreParam !== '0' && exploreParam !== 'false';
 
@@ -129,6 +152,7 @@ export class UIManager {
       viewExploreBtn.style.display = this.allowExploreInView ? 'flex' : 'none';
     }
 
+    // 8. View-Only Presentation Mode
     const mode = params.get('mode') || (params.get('view') === '1' ? 'view' : 'edit');
     if (mode === 'view') {
       this.setViewMode(true, false);
@@ -149,6 +173,7 @@ export class UIManager {
     params.set('data', text);
     params.set('season', season);
     if (isNight) params.set('night', '1');
+    if (this.theme.customPalette) params.set('palette', this.theme.customPalette.id);
 
     // Exploration allowed flag
     if (this.allowExploreInView) {
@@ -180,13 +205,28 @@ export class UIManager {
     const text = input ? input.value.trim() : 'https://gmail.com';
     const season = this.theme.activeConfig.id;
     const isNight = this.theme.isNight;
+    const cam = this.scene.getCameraOrientation();
 
     const params = new URLSearchParams();
     params.set('id', this.qrId);
     params.set('data', text);
     params.set('season', season);
     if (isNight) params.set('night', '1');
+    if (this.theme.customPalette) params.set('palette', this.theme.customPalette.id);
     if (this.allowExploreInView) params.set('explore', '1');
+
+    if (this.selectedTreeType !== 'sakura') params.set('tree', this.selectedTreeType);
+    if (this.canopyRadius !== 11.8) params.set('radius', this.canopyRadius);
+    if (this.leafCount !== 3500) params.set('leafCount', this.leafCount);
+    if (this.leafSize !== 0.68) params.set('leafSize', this.leafSize);
+    if (this.branchComplexity !== 1.0) params.set('branch', this.branchComplexity);
+    if (this.windStrength !== 1.0) params.set('wind', this.windStrength);
+
+    if (cam) {
+      params.set('th', Math.round(cam.theta * 1000) / 1000);
+      params.set('ph', Math.round(cam.phi * 1000) / 1000);
+    }
+
     params.set('mode', mode);
 
     const newUrl = `${window.location.pathname}?${params.toString()}`;
@@ -375,6 +415,8 @@ export class UIManager {
       document.body.classList.toggle('night-mode', isNight);
       this.sound.playChime(isNight ? 440 : 880, 0.4, 0.05);
 
+      this._updateURL();
+
       createIcons({
         icons: { Sun, Moon },
       });
@@ -464,6 +506,7 @@ export class UIManager {
           foliageColors: cfg.treeColors,
         });
         this.sound.playChime(700 + idx * 80, 0.3, 0.04);
+        this._updateURL();
       });
 
       container.appendChild(dot);
@@ -478,8 +521,8 @@ export class UIManager {
       const isPlaying = this.sound.toggle();
       audioBtn.classList.toggle('playing', isPlaying);
       audioBtn.innerHTML = isPlaying
-        ? `<i data-lucide="volume-2"></i>`
-        : `<i data-lucide="volume-x"></i>`;
+        ? '<i data-lucide="volume-2"></i>'
+        : '<i data-lucide="volume-x"></i>';
       createIcons({ icons: { Volume2, VolumeX } });
     });
   }
@@ -581,6 +624,7 @@ export class UIManager {
       foliageColors: cfg.treeColors,
       trunkColor: cfg.trunkColor,
     });
+    this._updateURL();
   }
 
   bindExport() {

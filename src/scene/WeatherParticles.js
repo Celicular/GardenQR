@@ -68,9 +68,10 @@ export class WeatherParticles {
   }
 
   updateConfig(config) {
-    if (config.particleColor) {
+    if (config.particleColor && this.mesh?.material) {
       this.color.set(config.particleColor);
       this.mesh.material.color.copy(this.color);
+      this.mesh.material.needsUpdate = true;
     }
     if (config.particleType) {
       this.particleType = config.particleType;
