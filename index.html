@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    
+    <!-- Primary SEO Meta Tags -->
+    <title>GardenQR — Generative 3D Voxel QR Code Art & Interactive Dioramas</title>
+    <meta name="title" content="GardenQR — Generative 3D Voxel QR Code Art & Interactive Dioramas" />
+    <meta name="description" content="Turn any link into a living, scannable 3D voxel nature diorama. Explore interactive cherry blossom trees, seasonal weather, alpine mountains, and Rajasthani architecture with real-time 3D camera locomotion." />
+    <meta name="keywords" content="GardenQR, 3D QR code, voxel art, generative art, Three.js diorama, interactive QR code, scannable 3D QR, aesthetic QR code generator, creative QR codes, WebGL garden" />
+    <meta name="author" content="Himadri Shekhar Goswami (Celi)" />
+    <meta name="robots" content="index, follow" />
+    <meta name="theme-color" content="#ea580c" />
+    <link rel="canonical" href="https://gardenqr.com/" />
+
+    <!-- Open Graph / Facebook -->
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://gardenqr.com/" />
+    <meta property="og:title" content="GardenQR — Generative 3D Voxel QR Code Art & Interactive Dioramas" />
+    <meta property="og:description" content="Generate living, aesthetic, scannable 3D voxel QR codes in an interactive nature diorama. Walk, sprint, and explore under blooming sakura trees." />
+    <meta property="og:image" content="/og-image.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:site_name" content="GardenQR" />
+    <meta property="og:locale" content="en_US" />
+
+    <!-- Twitter -->
+    <meta property="twitter:card" content="summary_large_image" />
+    <meta property="twitter:url" content="https://gardenqr.com/" />
+    <meta property="twitter:title" content="GardenQR — Generative 3D Voxel QR Code Art" />
+    <meta property="twitter:description" content="Turn URLs into living 3D nature dioramas with real-time seasonal lighting and 3D avatar exploration." />
+    <meta property="twitter:image" content="/og-image.jpg" />
+    <meta name="twitter:creator" content="@hsg090907" />
+
+    <!-- Favicons & Touch Icons -->
+    <link rel="icon" type="image/png" href="/favicon.png" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/logo.png" />
+
+    <!-- JSON-LD Structured Data (Schema.org) -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "WebApplication",
+      "name": "GardenQR",
+      "url": "https://gardenqr.com/",
+      "description": "Generative 3D Voxel QR Code Art & Interactive Nature Diorama engine with real-time physics and avatar exploration.",
+      "applicationCategory": "DesignApplication",
+      "genre": "3D Interactive Art Generator",
+      "operatingSystem": "Web Browser",
+      "image": "/og-image.jpg",
+      "author": {
+        "@type": "Person",
+        "name": "Himadri Shekhar Goswami",
+        "email": "hsg090907.jsr@gmail.com",
+        "brand": {
+          "@type": "Brand",
+          "name": "Celi"
+        }
+      },
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      }
+    }
+    </script>
+
+    <!-- Google Web Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@500;600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="./src/style.css" />
+  </head>
+  <body>
+    <div id="app">
+      <!-- 3D Canvas Container -->
+      <div id="webgl-container"></div>
+
+      <!-- Top Header Navigation -->
+      <header class="top-nav">
+        <div class="brand">
+          <img src="/logo.png" alt="GardenQR Logo" class="brand-logo" />
+          <span class="brand-name">GardenQR</span>
+          <span class="badge">3D Voxel Engine</span>
+        </div>
+        <div class="header-actions">
+          <button id="header-share-btn" class="header-btn" title="Export & Copy View-Only Embed Link">
+            <i data-lucide="share-2"></i>
+            <span>Share Link</span>
+          </button>
+          <button id="enter-view-btn" class="header-btn" title="Preview View-Only Mode">
+            <i data-lucide="eye"></i>
+            <span>View Mode</span>
+          </button>
+          <button id="explorer-toggle-btn" class="header-btn explorer-btn" title="Explore Garden in 3D (Walk/Run/Jump)">
+            <i data-lucide="user"></i>
+            <span>Explore</span>
+          </button>
+          <button id="perf-toggle-btn" class="header-btn perf-btn" title="Toggle Performance Mode (Freeze Animations)">
+            <i data-lucide="zap"></i>
+            <span>Performance</span>
+          </button>
+          <button id="customizer-toggle-btn" class="header-btn" title="Customize 3D Tree">
+            <i data-lucide="sliders"></i>
+            <span>Tree Studio</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Top-Right QR/3D Translation & Explorer Container (Sleek dark icon buttons in View Mode) -->
+      <div id="top-right-panel" class="top-right-panel">
+        <button id="view-explore-btn" class="top-qr-dark-btn" title="Explore Garden in 3D (Walk/Run/Jump)">
+          <i data-lucide="user"></i>
+        </button>
+        <button id="top-qr-toggle-btn" class="top-qr-dark-btn" title="Toggle between 3D Diorama and Scannable QR">
+          <i data-lucide="scan"></i>
+        </button>
+      </div>
+
+      <!-- Explorer Mode Controls HUD Overlay -->
+      <div id="explorer-hud" class="explorer-hud hidden">
+        <div class="hud-item"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd><span>Move</span></div>
+        <div class="hud-item"><kbd>Shift</kbd><span>Sprint</span></div>
+        <div class="hud-item"><kbd>Space</kbd><span>Jump</span></div>
+        <div class="hud-item"><kbd>E</kbd><span>Sit</span></div>
+        <div class="hud-item"><kbd>X</kbd><span>Lie Down</span></div>
+        <div class="hud-item"><kbd>V</kbd><span>Camera</span></div>
+        <div class="hud-item"><kbd>L</kbd><span>Mouse</span></div>
+        <div class="hud-item"><kbd>ESC</kbd><span>Exit</span></div>
+      </div>
+
+      <!-- Bench Proximity Interaction Prompt -->
+      <div id="bench-prompt" class="bench-prompt hidden">
+        <kbd>E</kbd>
+        <span>Sit on Bench</span>
+      </div>
+
+      <!-- Explorer Mode Quick Actions Bar -->
+      <div id="explorer-action-bar" class="explorer-action-bar hidden">
+        <button id="sit-action-btn" class="explorer-action-pill" title="Sit down on Bench / Ground (E)">
+          <i data-lucide="armchair"></i>
+          <span id="sit-btn-label">Sit</span>
+        </button>
+        <button id="lie-action-btn" class="explorer-action-pill" title="Lie down on Grass (X)">
+          <i data-lucide="bed"></i>
+          <span id="lie-btn-label">Lie Down</span>
+        </button>
+      </div>
+
+      <!-- View Toggle Floating Pill -->
+      <div class="view-toggle-container">
+        <button id="view-toggle-btn" class="view-toggle-btn">
+          Tap the tree to see QR code
+        </button>
+      </div>
+
+      <!-- Bottom-Left Support & Creator Branding Badge -->
+      <aside class="support-badge-container">
+        <a href="mailto:hsg090907.jsr@gmail.com" class="support-badge-card" title="Support & Creator Contact" target="_blank" rel="noopener noreferrer">
+          <div class="support-badge-icon">
+            <i data-lucide="mail"></i>
+          </div>
+          <div class="support-badge-meta">
+            <span class="support-tag">Support</span>
+            <span class="support-title">Made by <strong>Celi</strong></span>
+            <span class="support-owner">Owner: Himadri Shekhar Goswami</span>
+            <span class="support-email">hsg090907.jsr@gmail.com</span>
+          </div>
+        </a>
+      </aside>
+
+      <!-- Bottom Control Bar -->
+      <footer class="bottom-controls">
+        <div class="control-panel-inner">
+          <!-- Main URL / Content Input -->
+          <div class="input-row">
+            <div class="input-wrapper">
+              <input
+                id="qr-url-input"
+                type="text"
+                value="https://gmail.com"
+                placeholder="Enter URL or text to generate QR..."
+                autocomplete="off"
+                spellcheck="false"
+              />
+            </div>
+            <button id="export-btn" class="action-btn" title="Export & Share">
+              <i data-lucide="share-2"></i>
+            </button>
+          </div>
+
+          <!-- Season Tabs & Sound Row -->
+          <div class="season-row">
+            <div id="season-tabs" class="season-tabs">
+              <button class="season-tab-btn active" data-season="spring">
+                <i data-lucide="flower-2"></i>
+                <span>Spring</span>
+              </button>
+              <button class="season-tab-btn" data-season="summer">
+                <i data-lucide="sun"></i>
+                <span>Summer</span>
+              </button>
+              <button class="season-tab-btn" data-season="autumn">
+                <i data-lucide="cloud-rain"></i>
+                <span>Autumn</span>
+              </button>
+              <button class="season-tab-btn" data-season="winter">
+                <i data-lucide="snowflake"></i>
+                <span>Winter</span>
+              </button>
+            </div>
+
+            <div class="toolbar-actions">
+              <button id="daynight-toggle-btn" class="daynight-toggle-btn" title="Toggle Day / Night Mode">
+                <i data-lucide="moon"></i>
+              </button>
+
+              <button id="audio-toggle-btn" class="sound-toggle-btn" title="Toggle Nature Sounds">
+                <i data-lucide="volume-x"></i>
+              </button>
+            </div>
+          </div>
+
+          <!-- Color Swatches Row -->
+          <div class="palette-row">
+            <div id="color-swatches" class="palette-swatches"></div>
+          </div>
+        </div>
+      </footer>
+
+      <!-- Tree Customizer Studio Drawer -->
+      <aside id="customizer-drawer" class="customizer-drawer">
+        <div class="drawer-header">
+          <h3>
+            <i data-lucide="layers"></i>
+            Tree Customizer Studio
+          </h3>
+          <button id="close-drawer-btn" class="close-btn" aria-label="Close customizer">&times;</button>
+        </div>
+        
+        <div class="drawer-body">
+          <div class="control-group">
+            <label class="group-label">Tree Species</label>
+            <div class="tree-types-grid">
+              <button class="tree-style-card active" data-tree-type="sakura">
+                <span class="tree-emoji">🌸</span>
+                <span class="tree-title">Sakura</span>
+              </button>
+              <button class="tree-style-card" data-tree-type="bonsai">
+                <span class="tree-emoji">🎍</span>
+                <span class="tree-title">Bonsai</span>
+              </button>
+              <button class="tree-style-card" data-tree-type="oak">
+                <span class="tree-emoji">🌳</span>
+                <span class="tree-title">Great Oak</span>
+              </button>
+              <button class="tree-style-card" data-tree-type="willow">
+                <span class="tree-emoji">🌿</span>
+                <span class="tree-title">Willow</span>
+              </button>
+              <button class="tree-style-card" data-tree-type="pine">
+                <span class="tree-emoji">🌲</span>
+                <span class="tree-title">Alpine Pine</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="control-group">
+            <div class="slider-header">
+              <label>Canopy Diameter (QR Coverage)</label>
+              <span id="canopy-radius-val" class="slider-val">75% Coverage</span>
+            </div>
+            <input id="canopy-radius-slider" type="range" min="7.0" max="14.0" step="0.2" value="11.8" class="slider" />
+          </div>
+
+          <div class="control-group">
+            <div class="slider-header">
+              <label>Leaf Detailing & Count</label>
+              <span id="leaf-count-val" class="slider-val">3,500 Leaves</span>
+            </div>
+            <input id="leaf-count-slider" type="range" min="1200" max="5000" step="200" value="3500" class="slider" />
+          </div>
+
+          <div class="control-group">
+            <div class="slider-header">
+              <label>Individual Leaf Size</label>
+              <span id="leaf-size-val" class="slider-val">0.68</span>
+            </div>
+            <input id="leaf-size-slider" type="range" min="0.40" max="1.10" step="0.05" value="0.68" class="slider" />
+          </div>
+
+          <div class="control-group">
+            <div class="slider-header">
+              <label>Branch Complexity</label>
+              <span id="branch-comp-val" class="slider-val">100%</span>
+            </div>
+            <input id="branch-comp-slider" type="range" min="0.6" max="1.5" step="0.1" value="1.0" class="slider" />
+          </div>
+
+          <div class="control-group">
+            <div class="slider-header">
+              <label>Wind Sway Dynamics</label>
+              <span id="wind-val" class="slider-val">100%</span>
+            </div>
+            <input id="wind-slider" type="range" min="0" max="2.0" step="0.1" value="1.0" class="slider" />
+          </div>
+
+          <div class="tree-tip-card">
+            <i data-lucide="sparkles"></i>
+            <span>Tip: Tap the tree directly in the 3D scene to make petals burst & leaves sway!</span>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Export & Download Modal -->
+      <div id="export-modal" class="modal-backdrop">
+        <div class="modal-card">
+          <div class="modal-header">
+            <h3>Export Your 3D GardenQR</h3>
+            <button id="close-export-btn" class="close-btn">&times;</button>
+          </div>
+          <div class="modal-body">
+            <div class="export-options">
+              <button id="download-scannable-btn" class="export-option-card">
+                <div class="export-icon"><i data-lucide="download"></i></div>
+                <div class="export-text">
+                  <strong>Download Scannable QR Code</strong>
+                  <span>High-resolution top-down PNG ready for mobile phone scanning</span>
+                </div>
+              </button>
+
+              <button id="download-diorama-btn" class="export-option-card">
+                <div class="export-icon"><i data-lucide="sparkles"></i></div>
+                <div class="export-text">
+                  <strong>Download 3D Diorama Snapshot</strong>
+                  <span>Isometric artistic render with 3D tree, lighting, and ground tiles</span>
+                </div>
+              </button>
+            </div>
+
+            <div class="modal-footer">
+              <div class="share-links-row">
+                <button id="copy-view-link-btn" class="copy-btn copy-view-btn" title="Copy View-Only Link (Hides editing UI)">
+                  <i data-lucide="eye"></i>
+                  <span>Copy View-Only Link</span>
+                </button>
+                <button id="copy-edit-link-btn" class="copy-btn" title="Copy Full Editable Link">
+                  <i data-lucide="edit-3"></i>
+                  <span>Copy Editable Link</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script type="module" src="./src/main.js"></script>
+  </body>
+</html>

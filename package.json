@@ -1,0 +1,20 @@
+{
+  "name": "gardenqr",
+  "version": "1.0.0",
+  "description": "GardenQR — Generative 3D Voxel QR Code Art & Interactive Dioramas with Three.js",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "gsap": "^3.12.5",
+    "lucide": "^0.475.0",
+    "qrcode": "^1.5.4",
+    "three": "^0.173.0"
+  },
+  "devDependencies": {
+    "vite": "^6.1.0"
+  }
+}
